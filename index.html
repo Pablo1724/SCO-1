@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capítulo 1: Introducción a la Fibra Óptica</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- TEMA: FÍSICA DE LA LUZ (Amarillo/Dorado y Azul Profundo) --- */
+        :root {
+            --light-gold: #f59e0b; /* Luz */
+            --glass-blue: #3b82f6; /* Vidrio/Fibra */
+            --dark-bg: #0f172a;
+            --panel-bg: #ffffff;
+            --text: #334155;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+            color: var(--text);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* --- HEADER ESTILO CLARO (Solicitado) --- */
+        header {
+            background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%); /* Tonos cálidos suaves */
+            color: #0f172a;
+            padding: 3rem 1rem;
+            text-align: center;
+            border-bottom: 4px solid var(--light-gold);
+            background-image: radial-gradient(#fcd34d 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        header h1 { 
+            margin: 0; 
+            font-size: 2.5rem; 
+            letter-spacing: 1px; 
+            text-transform: uppercase;
+            font-weight: 900;
+            color: #000000;
+        }
+        
+        header .subtitle { 
+            font-family: 'Courier New', monospace; 
+            color: #d97706;
+            margin-top: 10px; 
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* --- NAV --- */
+        nav {
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            flex-wrap: wrap;
+        }
+        nav a {
+            padding: 1rem 1.5rem;
+            text-decoration: none;
+            color: var(--dark-bg);
+            font-weight: bold;
+            border-bottom: 3px solid transparent;
+            transition: 0.3s;
+        }
+        nav a:hover, nav a.active {
+            background-color: #fffbeb;
+            border-bottom-color: var(--light-gold);
+            color: var(--light-gold);
+        }
+
+        .container { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+
+        section {
+            background: var(--panel-bg);
+            border-radius: 12px;
+            padding: 2.5rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-top: 5px solid var(--light-gold);
+            scroll-margin-top: 80px;
+        }
+
+        h2 { color: var(--dark-bg); margin-top: 0; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+        h3 { color: var(--glass-blue); margin-top: 2rem; }
+
+        /* --- SIMULADOR DE LEY DE SNELL --- */
+        .physics-lab {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 20px;
+            height: 350px;
+            position: relative;
+            overflow: hidden;
+            margin: 2rem 0;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        /* Medios (Aire vs Vidrio) */
+        .medium-1 {
+            position: absolute; top: 0; left: 0; width: 100%; height: 50%;
+            background: rgba(255, 255, 255, 0.05); /* Aire */
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+        }
+        .label-m1 { position: absolute; top: 10px; left: 10px; color: #94a3b8; font-size: 0.8rem; }
+
+        .medium-2 {
+            position: absolute; top: 50%; left: 0; width: 100%; height: 50%;
+            background: rgba(59, 130, 246, 0.2); /* Vidrio/Núcleo */
+        }
+        .label-m2 { position: absolute; bottom: 10px; left: 10px; color: #60a5fa; font-size: 0.8rem; }
+
+        /* Rayos de Luz */
+        .ray-origin {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 0; height: 0;
+        }
+
+        .light-ray {
+            position: absolute;
+            bottom: 0; left: -2px;
+            width: 4px; height: 250px; /* Largo del rayo */
+            background: var(--light-gold);
+            transform-origin: bottom center;
+            box-shadow: 0 0 10px var(--light-gold);
+            pointer-events: none;
+            transition: transform 0.1s linear;
+        }
+
+        .refracted-ray {
+            position: absolute;
+            top: 0; left: -2px;
+            width: 4px; height: 250px;
+            background: var(--light-gold);
+            transform-origin: top center;
+            opacity: 0.8;
+            box-shadow: 0 0 10px var(--light-gold);
+            transition: transform 0.1s linear, opacity 0.2s;
+        }
+
+        .reflected-ray {
+            position: absolute;
+            bottom: 0; left: -2px;
+            width: 2px; height: 250px;
+            background: rgba(245, 158, 11, 0.5);
+            transform-origin: bottom center;
+            display: none; /* Solo visible en reflexión total */
+        }
+
+        .normal-line {
+            position: absolute; top: 10%; left: 50%; width: 1px; height: 80%;
+            border-left: 1px dashed rgba(255,255,255,0.3);
+        }
+
+        /* Controles del Lab */
+        .lab-controls {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .slider-group { display: flex; flex-direction: column; align-items: center; width: 200px; }
+        input[type=range] { width: 100%; cursor: pointer; }
+
+        /* --- VISUALIZADOR DE MODOS --- */
+        .fiber-profile {
+            background: #000;
+            height: 100px;
+            border-radius: 50px;
+            position: relative;
+            margin: 2rem 0;
+            border: 4px solid #333; /* Cladding */
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+
+        .core {
+            background: rgba(59, 130, 246, 0.2);
+            width: 100%;
+            position: absolute;
+            top: 50%; transform: translateY(-50%);
+        }
+        
+        /* Animaciones de luz */
+        .photon {
+            width: 8px; height: 8px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #fff, 0 0 15px var(--light-gold);
+            position: absolute;
+            left: 0;
+        }
+
+        /* Monomodo: Núcleo pequeño, luz recta */
+        .sm-core { height: 10px; }
+        .sm-photon { top: 45px; animation: moveStraight 2s linear infinite; }
+
+        /* Multimodo: Núcleo grande, rebote */
+        .mm-core { height: 60px; }
+        .mm-photon-1 { top: 50%; animation: bounce1 2s linear infinite; }
+        .mm-photon-2 { top: 50%; animation: bounce2 2.5s linear infinite; }
+
+        @keyframes moveStraight { 0% { left: 0; } 100% { left: 100%; } }
+        @keyframes bounce1 { 
+            0% { left: 0; top: 30px; } 
+            25% { top: 70px; } 
+            50% { top: 30px; } 
+            75% { top: 70px; } 
+            100% { left: 100%; top: 30px; } 
+        }
+        @keyframes bounce2 { 
+            0% { left: 0; top: 60px; } 
+            30% { top: 25px; } 
+            60% { top: 60px; } 
+            100% { left: 100%; top: 25px; } 
+        }
+
+        /* --- GRID CARDS --- */
+        .concept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: #eff6ff;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--glass-blue);
+        }
+
+        .tag {
+            display: inline-block;
+            background: var(--dark-bg);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1><i class="fa-regular fa-lightbulb"></i> Introducción a la Fibra</h1>
+        <p class="subtitle">Capítulo 1: Naturaleza de la Luz y Propagación</p>
+    </header>
+
+    <nav>
+        <a href="#naturaleza">1.4 Naturaleza de la Luz</a>
+        <a href="#propagacion">1.6 Ley de Snell</a>
+        <a href="#tipos">1.1 Tipos de Fibra</a>
+        <a href="#apertura">1.8 Apertura Numérica</a>
+    </nav>
+
+    <div class="container">
+
+        <!-- 1.4 NATURALEZA DE LA LUZ -->
+        <section id="naturaleza">
+            <h2>1.4 Naturaleza Ondulatoria de la Luz</h2>
+            <p>Antes de hablar de cables, debemos entender qué transportamos. La luz es una <strong>Onda Electromagnética</strong>. En fibra óptica, usamos el espectro infrarrojo (no visible).</p>
+            
+            <div class="concept-grid">
+                <div class="card">
+                    <span class="tag">Concepto Clave</span>
+                    <h3>Dualidad Onda-Partícula</h3>
+                    <p>La luz se comporta como onda (se refracta, difracta) y como partícula (fotones). En fibra óptica, nos enfocamos en su comportamiento de <strong>Rayo</strong> (Óptica Geométrica).</p>
+                </div>
+                <div class="card" style="border-left-color: var(--light-gold); background: #fffbeb;">
+                    <span class="tag">Espectro</span>
+                    <h3>Ventanas de Transmisión</h3>
+                    <p>No usamos cualquier luz. Usamos "ventanas" donde el vidrio es más transparente:</p>
+                    <ul>
+                        <li><strong>850 nm:</strong> Multimodo (Primera ventana).</li>
+                        <li><strong>1310 nm:</strong> Monomodo (Segunda ventana, dispersión cero).</li>
+                        <li><strong>1550 nm:</strong> Monomodo (Tercera ventana, mínima atenuación).</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1.6 LEY DE SNELL (SIMULADOR) -->
+        <section id="propagacion">
+            <h2>1.5 - 1.7 Propagación: El Secreto de la Fibra</h2>
+            <p>¿Cómo logramos que la luz viaje kilómetros dentro de un hilo de vidrio sin salirse? La respuesta es la <strong>Reflexión Interna Total</strong>.</p>
+            
+            <div class="physics-lab">
+                <!-- Etiquetas -->
+                <div class="medium-1"><div class="label-m1">NÚCLEO (n1 = 1.5)</div></div>
+                <div class="medium-2"><div class="label-m2">REVESTIMIENTO (n2 = 1.45)</div></div>
+                <div class="normal-line"></div>
+                
+                <!-- Rayos -->
+                <div class="ray-origin">
+                    <div class="light-ray" id="incidentRay"></div>
+                    <div class="refracted-ray" id="refractedRay"></div>
+                    <div class="reflected-ray" id="reflectedRay"></div>
+                </div>
+            </div>
+
+            <div class="lab-controls">
+                <div class="slider-group">
+                    <label><i class="fa-solid fa-rotate"></i> Ángulo de Incidencia</label>
+                    <input type="range" id="angleInput" min="0" max="90" value="30" oninput="updateSnell()">
+                    <span id="angleValue">30°</span>
+                </div>
+                <div id="physicsStatus" style="font-weight: bold; color: var(--dark-bg);">
+                    Estado: Refracción Normal (La luz se escapa)
+                </div>
+            </div>
+            
+            <p style="margin-top: 15px; font-size: 0.9rem;"><em>Instrucciones: Aumenta el ángulo. Observa que al superar el "Ángulo Crítico", la luz deja de salir (Refractarse) y rebota completamente hacia adentro. ¡Así funciona la fibra óptica!</em></p>
+        </section>
+
+        <!-- 1.1 TIPOS DE FIBRA (VISUALIZADOR) -->
+        <section id="tipos">
+            <h2>1.1 y 1.9 Tipos de Fibra y Modos</h2>
+            <p>Dependiendo del tamaño del núcleo, la luz puede viajar por un solo camino (modo) o por muchos.</p>
+
+            <h3>Fibra Monomodo (SMF)</h3>
+            <p>Núcleo muy delgado (9 micras). La luz viaja recta. Ideal para largas distancias.</p>
+            <div class="fiber-profile">
+                <div class="core sm-core"></div>
+                <div class="photon sm-photon"></div>
+            </div>
+
+            <h3>Fibra Multimodo (MMF)</h3>
+            <p>Núcleo ancho (50 o 62.5 micras). La luz rebota en múltiples caminos. Ideal para distancias cortas (LAN).</p>
+            <div class="fiber-profile">
+                <div class="core mm-core"></div>
+                <div class="photon mm-photon-1"></div>
+                <div class="photon mm-photon-2"></div>
+            </div>
+        </section>
+
+        <!-- 1.8 APERTURA NUMÉRICA -->
+        <section id="apertura">
+            <h2>1.8 Apertura Numérica (NA)</h2>
+            <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+                <div style="flex: 1;">
+                    <p>La Apertura Numérica define el <strong>Cono de Aceptación</strong>. Es la capacidad de la fibra para captar la luz que le enviamos.</p>
+                    <div style="background: #e2e8f0; padding: 15px; border-radius: 8px; font-family: monospace; text-align: center; font-size: 1.2rem;">
+                        NA = &radic;(n1² - n2²) = sin(&theta;a)
+                    </div>
+                    <p><small>Si inyectamos luz fuera de este ángulo (cono), la luz no entra en la fibra y se pierde.</small></p>
+                </div>
+                <div style="flex: 1; text-align: center;">
+                    <i class="fa-solid fa-caret-left" style="font-size: 4rem; color: var(--light-gold);"></i>
+                    <i class="fa-solid fa-grip-lines-vertical" style="font-size: 4rem; color: var(--glass-blue);"></i>
+                    <p><em>Ángulo de Entrada</em></p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer style="background: #0f172a; color: white; text-align: center; padding: 2rem; margin-top: 3rem; border-top: 4px solid var(--light-gold);">
+        <p>Ingeniería en Redes y Telecomunicaciones</p>
+        <p style="font-size: 0.9rem; color: #94a3b8;">Sistemas de Comunicaciones Ópticas - Capítulo 1</p>
+    </footer>
+
+    <script>
+        function updateSnell() {
+            const angleDeg = document.getElementById('angleInput').value;
+            document.getElementById('angleValue').innerText = angleDeg + "°";
+            
+            const incidentRay = document.getElementById('incidentRay');
+            const refractedRay = document.getElementById('refractedRay');
+            const reflectedRay = document.getElementById('reflectedRay');
+            const status = document.getElementById('physicsStatus');
+
+            // Constantes (n1 Nucleo, n2 Revestimiento)
+            // Para que la reflexion total ocurra fácil, exageramos la diferencia
+            const n1 = 1.5; 
+            const n2 = 1.3; // Valor didáctico para bajar el ángulo crítico
+
+            // Convertir a radianes
+            const angleRad = angleDeg * (Math.PI / 180);
+            
+            // Rotar rayo incidente (Visualmente 180 es abajo, restamos el angulo)
+            // El CSS transform origin es bottom center.
+            // 0 grados input = rayo vertical hacia abajo.
+            incidentRay.style.transform = `rotate(${angleDeg}deg)`;
+
+            // Calcular Snell: n1 * sin(O1) = n2 * sin(O2)
+            // sin(O2) = (n1 / n2) * sin(O1)
+            const sinO2 = (n1 / n2) * Math.sin(angleRad);
+
+            if (sinO2 > 1) {
+                // REFLEXIÓN INTERNA TOTAL
+                refractedRay.style.opacity = "0"; // Desaparece el rayo que sale
+                reflectedRay.style.display = "block";
+                
+                // El rayo reflejado sale con el mismo ángulo pero hacia el otro lado
+                // Ajuste visual para CSS
+                reflectedRay.style.transform = `rotate(-${angleDeg}deg)`;
+                
+                status.innerHTML = "✨ REFLEXIÓN INTERNA TOTAL (La luz se guía)";
+                status.style.color = "#f59e0b"; // Dorado
+            } else {
+                // REFRACCIÓN NORMAL
+                const angleO2Rad = Math.asin(sinO2);
+                const angleO2Deg = angleO2Rad * (180 / Math.PI);
+
+                refractedRay.style.opacity = "1";
+                reflectedRay.style.display = "none";
+                
+                // Visual: El rayo refractado está arriba (top center origin)
+                // Necesitamos invertir la lógica visual
+                refractedRay.style.transform = `rotate(${180 + angleO2Deg}deg)`;
+
+                status.innerHTML = "Refracción (La luz se escapa al revestimiento)";
+                status.style.color = "#334155";
+            }
+        }
+
+        // Iniciar
+        updateSnell();
+    </script>
+
+</body>
+</html>
